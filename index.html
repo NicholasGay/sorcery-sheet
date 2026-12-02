@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" style="color-scheme: light;" data-frame-refused-watch=""><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sorcery!">
+<meta name="theme-color" content="#efe0bd">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Sorcery! Adventure Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&amp;family=IM+Fell+English:ital@0;1&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#efe0bd;--paper2:#e2cd9c;--ink:#2b2340;--ink2:#5a4e6e;--red:#8a2a1e;--line:#2b2340;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:radial-gradient(ellipse at 30% 20%,#f1e5c9 0%,var(--paper) 45%,var(--paper2) 100%);
+  color:var(--ink);font-family:"IM Fell English",Georgia,serif;font-size:17px;
+  padding:calc(16px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));min-height:100vh;
+}
+.wrap{max-width:560px;margin:0 auto}
+h1{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;font-size:28px;margin:4px 0 2px;letter-spacing:.5px}
+h1 small{display:block;font-size:15px;color:var(--ink2);letter-spacing:1px}
+.sub{color:var(--ink2);font-style:italic;font-size:14px;margin-bottom:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.box{border:2px dashed var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px;background:rgba(255,248,232,.35)}
+.box h2{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;font-size:18px;margin:0 0 8px;letter-spacing:.4px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{text-align:center;padding:10px 6px}
+.stat h2{margin-bottom:2px}
+.init{font-size:13px;color:var(--ink2);font-style:italic}
+.init input{width:3.2em;text-align:center;font:inherit;background:transparent;border:none;border-bottom:1px solid var(--ink2);color:var(--ink)}
+.big{font-size:40px;line-height:1.1;margin:4px 0;font-family:"IM Fell English SC",serif}
+.big.low{color:var(--red)}
+.pm{display:flex;justify-content:center;gap:6px}
+button{font:inherit;color:var(--ink);background:#f5e9cf;border:1.5px solid var(--line);border-radius:8px;min-height:40px;min-width:40px;padding:4px 10px;cursor:pointer}
+button:active{background:#dfc99a}
+button.ghost{background:transparent;border-style:dashed}
+.rollbar{text-align:center;margin:-4px 0 12px}
+.counter{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.counter .big{font-size:32px;min-width:1.6em;text-align:center}
+textarea,input[type=text],input[type=number]{font:inherit;color:var(--ink);background:rgba(255,250,238,.6);border:1px solid #b39d76;border-radius:6px;padding:6px 8px;width:100%}
+textarea{min-height:70px;resize:none;overflow:hidden}
+ul.items{list-style:none;padding:0;margin:0 0 8px}
+ul.items li{display:flex;align-items:center;gap:8px;border-bottom:1px dotted #a38c66;padding:4px 0}
+ul.items li span{flex:1;min-width:0;overflow-wrap:anywhere}
+ul.items li button{min-height:32px;min-width:32px;padding:0 8px;font-size:14px}
+ul.items li span{cursor:pointer}
+ul.items li input.edit{flex:1;min-width:0;padding:4px 6px}
+ul.items li button.ok{background:var(--line);color:#fff4e0}
+.add{display:flex;gap:6px}
+.add input{flex:1;min-width:0}
+.dice{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.result{font-size:18px;margin-top:8px;min-height:1.4em}
+.result b{font-family:"IM Fell English SC",serif;font-size:22px}
+.monsters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.mon{border:1.5px dashed var(--line);border-radius:8px;padding:8px;position:relative}
+.mon .name{font-family:"IM Fell English SC",serif;font-size:17px;padding-right:26px;overflow-wrap:anywhere}
+.mon .x{position:absolute;top:4px;right:4px;min-height:28px;min-width:28px;padding:0;font-size:14px}
+.mon .ln{display:flex;align-items:center;justify-content:space-between;font-size:15px;margin-top:4px}
+.mon .ln button{min-height:30px;min-width:30px;padding:0}
+.mon .fight{width:100%;margin-top:6px;min-height:34px;font-size:15px}
+.mon.dead{opacity:.45}
+.mon.target{border-style:solid;border-width:2.5px;border-color:var(--red);background:rgba(138,31,18,.07)}
+.mon .tgt{width:100%;margin-top:6px;min-height:34px;font-size:15px;background:transparent;border-style:dashed}
+.mon.target .tgt{background:var(--red);color:#fff4e0;border-style:solid;border-color:var(--red)}
+.groupbox{border:2px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:rgba(255,248,232,.5)}
+.groupbox > button{width:100%;font-size:18px;min-height:46px}
+.gres{margin-top:8px;font-size:15px}
+.gres div{padding:4px 0;border-bottom:1px dotted #a38c66}
+.gres div:last-child{border-bottom:none}
+.gres b{font-family:"IM Fell English SC",serif;font-size:17px}
+.loghead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.loghead button{min-height:32px;font-size:14px;padding:2px 10px}
+.log{max-height:340px;overflow-y:auto;margin-top:6px}
+.log .entry{border-bottom:1px dotted #a38c66;padding:6px 0;font-size:15px}
+.log .entry:last-child{border-bottom:none}
+.log .et{font-family:"IM Fell English SC",serif;font-size:16px}
+.log .et.bad{color:var(--red)}
+.log .el{padding-left:10px}
+.log .es{color:var(--ink2);font-style:italic;font-size:13px;padding-left:10px}
+.log .lk{display:block;width:100%;margin-top:6px;min-height:36px;font-size:15px;text-align:left}
+.log .lkn{font-size:13px;color:var(--ink2);font-style:italic;padding-left:10px;margin-top:4px}
+.log .empty{color:var(--ink2);font-style:italic;font-size:14px}
+.monadd{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.monadd #m-name{grid-column:1 / -1}
+.qtyrow{grid-column:1 / -1;display:flex;align-items:center;gap:6px}
+.qtyrow .ql{font-size:15px;color:var(--ink2)}
+.qtyrow .qv{font-family:"IM Fell English SC",serif;font-size:24px;min-width:1.4em;text-align:center}
+.qtyrow #m-add{flex:1}
+.monadd input{min-width:0}
+.section-in{display:flex;align-items:center;gap:6px}
+.section-in input{width:5em}
+.save{font-size:13px;color:var(--ink2);font-style:italic}
+.note{font-size:13px;color:var(--ink2);font-style:italic;margin-top:6px}
+.resetbar{text-align:center;margin-top:4px}
+.resetbar > button{border-color:var(--red);color:var(--red);background:transparent}
+.panel{border:2px solid var(--red);border-radius:10px;padding:12px;margin-top:10px;background:rgba(255,246,228,.88);text-align:left}
+.panel p{margin:0 0 10px}
+.panel .opts{display:flex;flex-direction:column;gap:8px}
+.panel button.danger{background:var(--red);color:#fff4e0;border-color:var(--red)}
+[hidden]{display:none!important}
+textarea.code{min-height:90px;max-height:160px;overflow:auto;font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all;margin-top:8px}
+.sheet{border:3px solid var(--line);border-radius:30px 18px 34px 20px;padding:14px 12px 4px;margin-bottom:14px;box-shadow:inset 0 0 0 4px rgba(43,35,64,.06)}
+.masthead{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.brand{display:flex;flex-direction:column;align-items:center;line-height:1}
+.brand .sj{background:var(--ink);color:var(--paper);font-family:"IM Fell English SC",serif;font-size:11px;letter-spacing:1.5px;padding:2px 10px;border-radius:10px 10px 2px 2px}
+.brand .sorc{font-family:"IM Fell English SC",serif;font-size:30px;letter-spacing:1px;border:2px solid var(--ink);border-top:none;border-radius:0 0 12px 12px;padding:0 8px 2px;text-transform:uppercase}
+.adv{font-family:"IM Fell English SC",serif;font-size:30px;text-transform:uppercase;letter-spacing:.5px;line-height:1;transform:rotate(1.2deg);padding-bottom:4px}
+.box h2{text-transform:uppercase;font-weight:700;letter-spacing:.6px}
+.box{border:2px dashed var(--line);border-radius:6px 10px 5px 9px}
+.init{font-style:italic}
+.gp{display:flex;align-items:baseline;justify-content:center;gap:4px}
+.gp small{font-size:14px;font-family:"IM Fell English",serif;font-style:italic;color:var(--ink2)}
+.box.tall{min-height:180px}
+.box .items{margin-top:6px}
+.sheet .row2{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.counter.stack{flex-wrap:wrap;justify-content:center}
+.sheet .row2 h2{font-size:15.5px;letter-spacing:.3px;overflow-wrap:anywhere}
+.counter.stack .big{order:-1;width:100%}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.eat{width:100%;margin-top:8px;font-size:14px;min-height:36px}
+.cpadd{display:flex;gap:6px}
+.cpadd input{flex:1;min-width:0}
+.cps{list-style:none;padding:0;margin:8px 0 0}
+.cps li{border-bottom:1px dotted #a38c66;padding:6px 0}
+.cps li:last-child{border-bottom:none}
+.cps .cpt{font-family:"IM Fell English SC",serif;font-size:17px;overflow-wrap:anywhere}
+.cps .cpd{font-size:13px;color:var(--ink2);font-style:italic}
+.cps .cpb{display:flex;gap:6px;margin-top:4px}
+.cps .cpb button{min-height:32px;font-size:14px;padding:2px 10px}
+.cps .cpb button.go{background:var(--red);color:#fff4e0;border-color:var(--red)}
+</style>
+<style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style></head>
+<body>
+<div class="wrap"><div class="sheet">
+  <div class="masthead">
+    <div class="brand"><span class="sj">Steve Jackson's</span><span class="sorc">Sorcery!</span></div>
+    <div class="adv">Adventure Sheet</div>
+  </div>
+  <div class="sub">
+    <label class="section-in">Bookmark §<input id="section" type="number" inputmode="numeric" placeholder="1"></label>
+    <span class="save" id="save">Saved</span>
+    <button id="installApp" hidden="" style="min-height:34px;font-size:14px">⬇ Install as app</button>
+  </div>
+
+  <div class="stats">
+    <div class="box stat"><h2>Skill</h2><div class="init">Initial Skill = <input data-init="skill" inputmode="numeric"></div><div class="big" id="v-skill"></div><div class="pm"><button data-d="skill" data-n="-1">−</button><button data-d="skill" data-n="1">+</button></div></div>
+    <div class="box stat"><h2>Stamina</h2><div class="init">Initial Stamina = <input data-init="stamina" inputmode="numeric"></div><div class="big" id="v-stamina"></div><div class="pm"><button data-d="stamina" data-n="-1">−</button><button data-d="stamina" data-n="1">+</button></div></div>
+    <div class="box stat"><h2>Luck</h2><div class="init">Initial Luck = <input data-init="luck" inputmode="numeric"></div><div class="big" id="v-luck"></div><div class="pm"><button data-d="luck" data-n="-1">−</button><button data-d="luck" data-n="1">+</button></div></div>
+  </div>
+  <div class="rollbar" id="rollbar"><button id="rollWarrior">Roll as Warrior</button> <button id="rollWizard">Roll as Wizard</button><div class="note">Warrior Skill: 1 die + 6 · Wizard Skill: 1 die + 4 · Stamina: 2 dice + 12 · Luck: 1 die + 6. Or type in your own rolls.</div></div>
+
+  <div class="row2">
+    <div class="box">
+      <h2>Gold and Treasure</h2>
+      <div class="counter"><button data-d="gold" data-n="-1">−</button><div class="big gp"><span id="v-gold"></span><small>gold</small></div><button data-d="gold" data-n="1">+</button></div>
+      <ul class="items" id="list-treasure"></ul>
+      <div class="add"><input type="text" id="add-treasure" placeholder="Add treasure…"><button data-add="treasure">Add</button></div>
+    </div>
+    <div class="box">
+      <h2>Provisions</h2>
+      <div class="counter stack"><button data-d="provisions" data-n="-1">−</button><div class="big" id="v-provisions"></div><button data-d="provisions" data-n="1">+</button></div>
+    </div>
+  </div>
+
+  <div class="box tall">
+    <h2>Equipment and Artifacts</h2>
+    <ul class="items" id="list-equipment"></ul>
+    <div class="add"><input type="text" id="add-equipment" placeholder="Add equipment or artifact…"><button data-add="equipment">Add</button></div>
+  </div>
+
+  <div class="box">
+    <h2>Bonuses, Penalties, Curses etc</h2>
+    <textarea data-text="bonuses" placeholder="e.g. −1 Skill until you eat"></textarea>
+  </div>
+
+  <div class="box">
+    <h2>Clues and Notes</h2>
+    <textarea data-text="notes" placeholder="Names, passwords, sections to remember…"></textarea>
+  </div>
+</div>
+
+  <div class="box">
+    <h2>Dice</h2>
+    <div class="dice">
+      <button id="r1">Roll 1 die</button>
+      <button id="r2">Roll 2 dice</button>
+      <button id="luckTest">Test your Luck</button>
+    </div>
+    <div class="result" id="result"></div>
+  </div>
+
+  <div class="box">
+    <h2>Monster Encounters</h2>
+    <div class="groupbox" id="groupbox" hidden="">
+      <button id="groupFight">⚔ Fight round vs all</button>
+      <div class="note">Group fight: every monster attacks you each round. Pick one as your target. You can wound the target, but against the others you can only block (if you win) or get hit (if you lose).</div>
+      <div class="gres" id="groupResult"></div>
+    </div>
+    <div class="monsters" id="monsters"></div>
+    <div class="monadd">
+      <input type="text" id="m-name" placeholder="Monster">
+      <input type="number" id="m-skill" placeholder="Skill" inputmode="numeric">
+      <input type="number" id="m-stam" placeholder="Stamina" inputmode="numeric">
+      <div class="qtyrow">
+        <span class="ql">How many</span>
+        <button id="q-minus" aria-label="Fewer">−</button>
+        <span class="qv" id="q-val">1</span>
+        <button id="q-plus" aria-label="More">+</button>
+        <button id="m-add">Add 1</button>
+      </div>
+    </div>
+    <div class="note">"Fight round" rolls both Attack Strengths and takes 2 Stamina off whoever loses.</div>
+  </div>
+
+  <div class="box">
+    <div class="loghead"><h2 style="margin:0">Last Roll</h2><button id="clearLog" class="ghost" hidden="">Clear</button></div>
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="box">
+    <h2>Checkpoints</h2>
+    <div class="cpadd"><input type="text" id="cpName" placeholder="Name (optional), e.g. before the bridge"><button id="cpSave">Save</button></div>
+    <div class="note">Saves your whole sheet (stats, items, notes, monsters, bookmark) so you can go back if you die.</div>
+    <ul class="cps" id="cpList"></ul>
+  </div>
+
+  <div class="box">
+    <h2>Save Code</h2>
+    <div class="note" style="margin:0 0 8px">Move your game between this app, your other devices and your Claude sheet. Tap Copy save on one, then Paste save on the other.</div>
+    <div class="dice"><button id="copySave">Copy save</button><button id="showPaste">Paste save</button></div>
+    <textarea id="saveCode" class="code" readonly hidden></textarea>
+    <div id="pasteArea" hidden>
+      <textarea id="pasteCode" class="code" placeholder="Paste a save code here"></textarea>
+      <button id="loadSave" style="width:100%;margin-top:6px">Load this save</button>
+    </div>
+    <div class="result" id="saveMsg"></div>
+  </div>
+
+  <div class="resetbar">
+    <button id="resetBtn">Reset…</button>
+    <div class="panel" id="resetPanel" hidden="">
+      <p>What would you like to reset?</p>
+      <div class="opts">
+        <button id="resetStats">Restore Skill, Stamina &amp; Luck to Initial</button>
+        <button id="resetAll">New adventure (clear everything)</button>
+        <button id="resetAllConfirm" class="danger" hidden="">Yes, wipe stats, items, notes &amp; monsters</button>
+        <button id="resetCancel" class="ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="state" type="application/json">{"skill":{"init":8,"cur":12},"stamina":{"init":20,"cur":20},"luck":{"init":11,"cur":11},"gold":20,"provisions":2,"treasure":[],"equipment":["Sword","Backpack"],"bonuses":"","notes":"","monsters":[],"section":"","log":[],"round":0,"cps":[{"name":"1","t":1796140274134,"s":{"skill":{"init":8,"cur":8},"stamina":{"init":20,"cur":20},"luck":{"init":11,"cur":11},"gold":20,"provisions":2,"treasure":[],"equipment":["Sword","Backpack"],"bonuses":"","notes":"","monsters":[],"section":"","log":[],"round":0}}],"_ts":1796183750664}</script>
+<script>
+(function(){
+  var S = JSON.parse(document.getElementById('state').textContent);
+  var LS_KEY='sorcery-offline-v1', art=null, timer=null, dirty=false;
+  try{var ls=localStorage.getItem(LS_KEY); if(ls){var o=JSON.parse(ls); if(o && o._ts && (!S._ts || o._ts>S._ts)) S=o;}}catch(e){}
+
+  var $=function(id){return document.getElementById(id)};
+  function el(tag,txt,cls){var e=document.createElement(tag); if(txt!=null) e.textContent=txt; if(cls) e.className=cls; return e;}
+  function d6(){return 1+Math.floor(Math.random()*6);}
+  var R=$('result');
+  function show(parts){R.innerHTML=''; parts.forEach(function(p){ R.appendChild(typeof p==='string'?document.createTextNode(p):p); });}
+
+  function render(){
+    var unrolled=true;
+    ['skill','stamina','luck'].forEach(function(k){
+      if(S[k].init) unrolled=false;
+      var v=$('v-'+k); v.textContent=S[k].init? S[k].cur : '–'; v.classList.toggle('low', S[k].cur < S[k].init);
+      var i=document.querySelector('[data-init="'+k+'"]'); if(document.activeElement!==i) i.value=S[k].init||'';
+    });
+    $('rollbar').hidden=!unrolled;
+    $('v-gold').textContent=S.gold; $('v-provisions').textContent=(S.provisions||0);
+    if(document.activeElement!==$('section')) $('section').value=S.section||'';
+    ['treasure','equipment'].forEach(function(k){
+      var ul=$('list-'+k); ul.innerHTML='';
+      S[k].forEach(function(it,idx){
+        var li=el('li');
+        if(editing && editing.k===k && editing.i===idx){
+          var inp=el('input',null,'edit'); inp.type='text'; inp.value=it;
+          var ok=el('button','Save','ok'), no=el('button','Cancel','ghost');
+          var save=function(){ var v=inp.value.trim(); editing=null; if(v) S[k][idx]=v; else S[k].splice(idx,1); change(); };
+          ok.onclick=save; no.onclick=function(){ editing=null; render(); };
+          inp.addEventListener('keydown',function(e){ if(e.key==='Enter') save(); else if(e.key==='Escape'){ editing=null; render(); } });
+          li.appendChild(inp); li.appendChild(ok); li.appendChild(no); ul.appendChild(li);
+          setTimeout(function(){ try{ inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length); }catch(e){} },0);
+          return;
+        }
+        var sp=el('span',it); sp.onclick=function(){ editing={k:k,i:idx}; render(); };
+        li.appendChild(sp);
+        var ed=el('button','✎'); ed.setAttribute('aria-label','Edit'); ed.onclick=function(){ editing={k:k,i:idx}; render(); };
+        var b=el('button','✕'); b.setAttribute('aria-label','Remove'); b.onclick=function(){ editing=null; S[k].splice(idx,1); change();};
+        li.appendChild(ed); li.appendChild(b); ul.appendChild(li);
+      });
+    });
+    document.querySelectorAll('[data-text]').forEach(function(t){ if(document.activeElement!==t) t.value=S[t.dataset.text]||''; autoSize(t); });
+    var m=$('monsters'); m.innerHTML='';
+    var alive=S.monsters.filter(function(q){return q.stamina>0;}).length, group=alive>=2;
+    $('groupbox').hidden=!group;
+    renderLog();
+    renderCps();
+    var tgt=getTarget();
+    S.monsters.forEach(function(mo,idx){
+      var d=el('div',null,'mon'+(mo.stamina<=0?' dead':'')+(group&&mo===tgt?' target':''));
+      d.appendChild(el('div',(idx+1)+'. '+mo.name,'name'));
+      var x=el('button','✕','x'); x.setAttribute('aria-label','Remove'); x.onclick=function(){S.monsters.splice(idx,1); S.fightIds=[]; if(S.target>idx) S.target--; else if(S.target===idx) S.target=0; change();}; d.appendChild(x);
+      var sl=el('div',null,'ln'); var sminus=el('button','−'), splus=el('button','+');
+      sminus.setAttribute('aria-label','Lower Skill'); splus.setAttribute('aria-label','Raise Skill');
+      sminus.onclick=function(){mo.skill=Math.max(0,mo.skill-1); change();};
+      splus.onclick=function(){mo.skill++; change();};
+      sl.appendChild(sminus); sl.appendChild(el('span','Skill = '+mo.skill)); sl.appendChild(splus);
+      d.appendChild(sl);
+      var ln=el('div',null,'ln'); var minus=el('button','−'), plus=el('button','+');
+      minus.onclick=function(){mo.stamina=Math.max(0,mo.stamina-1); change();};
+      plus.onclick=function(){mo.stamina++; change();};
+      ln.appendChild(minus); ln.appendChild(el('span','Stamina = '+mo.stamina)); ln.appendChild(plus);
+      d.appendChild(ln);
+      if(mo.stamina>0){
+        if(group){
+          var t=el('button', mo===tgt?'🎯 Target':'Make target','tgt'); t.onclick=function(){ S.target=idx; change(); }; d.appendChild(t);
+        }
+        var f=el('button',group?'Fight alone':'Fight round','fight'); f.onclick=function(){ fight(mo); }; d.appendChild(f);
+      }
+      m.appendChild(d);
+    });
+  }
+
+
+  function getTarget(){
+    var t=S.monsters[S.target||0];
+    if(t && t.stamina>0) return t;
+    for(var i=0;i<S.monsters.length;i++){ if(S.monsters[i].stamina>0){ S.target=i; return S.monsters[i]; } }
+    return null;
+  }
+
+  function groupFight(){
+    var tgt=getTarget(); if(!tgt) return;
+    var box=$('groupResult'); box.innerHTML='';
+    var lost=0, opts=[], ids=[];
+    S.monsters.forEach(function(mo,idx){
+      if(mo.stamina<=0) return;
+      ids.push(idx);
+      var a=d6(),b=d6(),c=d6(),e=d6();
+      var you=a+b+S.skill.cur, them=c+e+mo.skill;
+      var line=el('div');
+      line.appendChild(document.createTextNode((idx+1)+'. '+mo.name+(mo===tgt?' 🎯':'')+' — it '+them+', you '+you+' (rolled '+a+'+'+b+') → '));
+      if(mo===tgt){
+        if(you>them){ mo.stamina=Math.max(0,mo.stamina-2); line.appendChild(el('b', mo.stamina===0?'You kill it!':'You wound it (−2)')); if(mo.stamina>0) opts.push({k:'d',m:idx}); }
+        else if(them>you){ S.stamina.cur=Math.max(0,S.stamina.cur-2); lost+=2; line.appendChild(el('b','It wounds you (−2)')); opts.push({k:'t',m:idx}); }
+        else line.appendChild(el('b','Both miss'));
+      } else {
+        if(them>you){ S.stamina.cur=Math.max(0,S.stamina.cur-2); lost+=2; line.appendChild(el('b','It hits you (−2)')); opts.push({k:'t',m:idx}); }
+        else line.appendChild(el('b','You block it'));
+      }
+      box.appendChild(line);
+    });
+    var sum=el('div');
+    sum.appendChild(el('b', S.stamina.cur<=0 ? 'Your Stamina is 0 — you have been slain!' : 'This round you lost '+lost+' Stamina. Now '+S.stamina.cur+'.'));
+    box.appendChild(sum);
+    var gl=[]; for(var gi=0;gi<box.children.length-1;gi++) gl.push(box.children[gi].textContent);
+    addLog('Group fight', gl, lost>0, opts, ids);
+    change(true);
+  }
+  $('groupFight').onclick=groupFight;
+
+  function statusLine(){
+    var st='You: '+S.stamina.cur+' Stamina · Luck '+S.luck.cur;
+    S.monsters.forEach(function(q,i){ if(q.stamina>0) st+=' · '+(i+1)+'. '+q.name+': '+q.stamina; });
+    return st;
+  }
+  function addLog(title, lines, bad, opts, ids){
+    if(!S.log) S.log=[];
+    var prev=S.fightIds||[];
+    var cont=ids.length>0 && ids.every(function(i){ return prev.indexOf(i)>=0; });
+    S.round=cont ? (S.round||0)+1 : 1;
+    S.fightIds=ids;
+    S.log.unshift({t:'Round '+S.round+' · '+title, l:lines, s:statusLine(), bad:!!bad, o:opts||[]});
+    if(S.log.length>1) S.log.length=1;
+  }
+  function renderLog(){
+    var L=$('log'); L.innerHTML='';
+    if(!S.log || !S.log.length){ L.appendChild(el('div','No fight rolls yet. Each fight round will show what happened here.','empty')); return; }
+    S.log.slice(0,1).forEach(function(en){
+      var d=el('div',null,'entry');
+      d.appendChild(el('div',en.t,'et'+(en.bad?' bad':'')));
+      en.l.forEach(function(x){ d.appendChild(el('div',x,'el')); });
+      if(en.s) d.appendChild(el('div',en.s,'es'));
+      var any=false;
+      (en.o||[]).forEach(function(o,i){
+        var mo=S.monsters[o.m]; if(o.u || !mo) return;
+        if(o.k==='d' && mo.stamina<=0) return;
+        any=true;
+        var nm=(o.m+1)+'. '+mo.name;
+        var btn=el('button', o.k==='d' ? '🍀 Test Luck on your wound to '+nm : '🍀 Test Luck on the hit from '+nm, 'lk');
+        btn.onclick=function(){ combatLuck(en,i); };
+        d.appendChild(btn);
+      });
+      if(any) d.appendChild(el('div','Optional. Lucky: wound does 4 / hit costs you only 1. Unlucky: wound does 1 / hit costs you 3. Costs 1 Luck either way.','lkn'));
+      L.appendChild(d);
+    });
+  }
+  function combatLuck(en,i){
+    var o=en.o[i], mo=S.monsters[o.m]; if(!o || o.u || !mo) return;
+    var a=d6(),b=d6(),t=a+b,lk=S.luck.cur,lucky=t<=lk;
+    S.luck.cur=Math.max(0,S.luck.cur-1);
+    var nm=(o.m+1)+'. '+mo.name;
+    var txt='🍀 Luck test: '+a+'+'+b+' = '+t+' vs Luck '+lk+' → ';
+    if(o.k==='d'){
+      if(lucky){ mo.stamina=Math.max(0,mo.stamina-2); txt+='Lucky! Severe wound to '+nm+' (−2 more)'+(mo.stamina===0?' — it is dead!':''); }
+      else { mo.stamina+=1; txt+='Unlucky — just a graze on '+nm+' (+1 back)'; }
+    } else {
+      if(lucky){ S.stamina.cur+=1; txt+='Lucky! The hit from '+nm+' only grazes you (+1 back)'; }
+      else { S.stamina.cur=Math.max(0,S.stamina.cur-1); txt+='Unlucky — '+nm+' hits you harder (−1 more)'; }
+    }
+    o.u=true; en.l.push(txt); en.s=statusLine();
+    change();
+  }
+  var clearArmed=false;
+  $('clearLog').onclick=function(){
+    if(!clearArmed){ clearArmed=true; $('clearLog').textContent='Tap again to clear'; setTimeout(function(){ clearArmed=false; $('clearLog').textContent='Clear'; },3000); return; }
+    clearArmed=false; $('clearLog').textContent='Clear'; S.log=[]; S.round=0; change();
+  };
+
+  function fight(mo){
+    var a=d6(),b=d6(),c=d6(),e=d6();
+    var you=a+b+S.skill.cur, them=c+e+mo.skill;
+    var head=mo.name+': '+them+' (rolled '+c+'+'+e+') · You: '+you+' (rolled '+a+'+'+b+') → ';
+    var outcome, bad=false;
+    if(you>them){
+      mo.stamina=Math.max(0,mo.stamina-2); outcome=mo.stamina===0?'You kill it!':'You wound it (−2)'; show([head, el('b','You wound it'), mo.stamina===0?' — it is dead!':' (−2 Stamina)']);
+    } else if(them>you){
+      S.stamina.cur=Math.max(0,S.stamina.cur-2); bad=true; outcome='It wounds you (−2)'; show([head, el('b','It wounds you'), ' (−2 Stamina)']);
+    } else {
+      outcome='Both miss'; show([head, el('b',outcome)]);
+    }
+    var idx=S.monsters.indexOf(mo);
+    var fo=[]; if(outcome==='You wound it (−2)') fo.push({k:'d',m:idx}); if(bad) fo.push({k:'t',m:idx});
+    addLog(mo.name, [(idx+1)+'. '+mo.name+' — it '+them+' (rolled '+c+'+'+e+'), you '+you+' (rolled '+a+'+'+b+') → '+outcome].concat(S.stamina.cur<=0?['Your Stamina is 0 — you have been slain!']:[]), bad, fo, [idx]);
+    change(true);
+  }
+
+  function change(keepResult){
+    S._ts=Date.now(); dirty=true; render();
+    try{localStorage.setItem(LS_KEY, JSON.stringify(S));}catch(e){}
+    $('save').textContent='Saving…';
+    clearTimeout(timer); timer=setTimeout(saveRemote,1500);
+  }
+  function buildDoc(){
+    var json=JSON.stringify(S).replace(/</g,'\\u003c');
+    var start='<script id="state" type="application/json">';
+    var a=TEMPLATE.indexOf(start), b=TEMPLATE.indexOf('<\/script>',a);
+    return TEMPLATE.slice(0,a+start.length)+json+TEMPLATE.slice(b);
+  }
+  function saveRemote(){
+    if(!art){$('save').textContent='Saved'; dirty=false; return;}
+    art.publish(buildDoc()).then(function(){dirty=false; $('save').textContent='Saved';})
+      .catch(function(){ $('save').textContent='Saved'; });
+  }
+
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.d){
+      var k=b.dataset.d, n=+b.dataset.n;
+      if(S[k] && typeof S[k]==='object') S[k].cur=Math.max(0,S[k].cur+n); else S[k]=Math.max(0,S[k]+n);
+      change();
+    } else if(b.dataset.add){
+      var k2=b.dataset.add, inp=$('add-'+k2), v=inp.value.trim(); if(!v) return; if(!S[k2]) S[k2]=[];
+      S[k2].push(v); inp.value=''; change();
+    }
+  });
+  var editing=null;
+  function autoSize(t){ t.style.height='auto'; t.style.height=(t.scrollHeight+4)+'px'; }
+  function sizeAll(){ document.querySelectorAll('[data-text]').forEach(autoSize); }
+  window.addEventListener('resize',sizeAll);
+  try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(sizeAll); }catch(e){}
+  setTimeout(sizeAll,300);
+  ['treasure','equipment'].forEach(function(k){
+    $('add-'+k).addEventListener('keydown',function(e){ if(e.key==='Enter'){ document.querySelector('[data-add="'+k+'"]').click(); }});
+  });
+  document.querySelectorAll('[data-init]').forEach(function(i){
+    i.addEventListener('change',function(){
+      var v=parseInt(i.value,10), st=S[i.dataset.init];
+      if(!isNaN(v)){ if(!st.init || st.cur===st.init) st.cur=v; st.init=v; change(); } else render();
+    });
+  });
+  document.querySelectorAll('[data-text]').forEach(function(t){
+    t.addEventListener('input',function(){ autoSize(t); S[t.dataset.text]=t.value; S._ts=Date.now(); try{localStorage.setItem(LS_KEY, JSON.stringify(S));}catch(e){} $('save').textContent='Saving…'; clearTimeout(timer); timer=setTimeout(saveRemote,2000); });
+  });
+  $('section').addEventListener('change',function(){ S.section=$('section').value; change(); });
+
+  var qty=1;
+  function setQty(n){ qty=Math.max(1,Math.min(10,n)); $('q-val').textContent=qty; $('m-add').textContent='Add '+qty; }
+  $('q-minus').onclick=function(){ setQty(qty-1); };
+  $('q-plus').onclick=function(){ setQty(qty+1); };
+  $('m-add').onclick=function(){
+    var n=$('m-name').value.trim(), sk=parseInt($('m-skill').value,10), st=parseInt($('m-stam').value,10);
+    if(!n||isNaN(sk)||isNaN(st)) return;
+    S.fightIds=[]; for(var qi=0;qi<qty;qi++) S.monsters.push({name:n,skill:sk,stamina:st}); $('m-name').value=$('m-skill').value=$('m-stam').value=''; setQty(1); change();
+  };
+
+  function rollStats(wiz){
+    var s=d6(), t1=d6(), t2=d6(), l=d6(), add=wiz?4:6;
+    S.skill={init:s+add,cur:s+add}; S.stamina={init:t1+t2+12,cur:t1+t2+12}; S.luck={init:l+6,cur:l+6};
+    show([(wiz?'Wizard':'Warrior')+': Skill '+s+'+'+add+', Stamina '+t1+'+'+t2+'+12, Luck '+l+'+6. ', el('b','Good luck, adventurer!')]);
+    change();
+  }
+  $('rollWarrior').onclick=function(){ rollStats(false); };
+  $('rollWizard').onclick=function(){ rollStats(true); };
+  $('r1').onclick=function(){ show(['Rolled ', el('b',String(d6()))]); };
+  $('r2').onclick=function(){ var a=d6(),b=d6(); show(['Rolled '+a+' + '+b+' = ', el('b',String(a+b))]); };
+  $('luckTest').onclick=function(){
+    var a=d6(),b=d6(),t=a+b,lucky=t<=S.luck.cur;
+    show([a+' + '+b+' = '+t+' vs Luck '+S.luck.cur+' → ', el('b', lucky?'Lucky!':'Unlucky'), ' (Luck −1)']);
+    S.luck.cur=Math.max(0,S.luck.cur-1); change();
+  };
+
+  function snapshot(){ var c=JSON.parse(JSON.stringify(S)); delete c.cps; delete c._ts; return c; }
+  function fmtTime(ms){ try{ var d=new Date(ms); return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}); }catch(e){ return ''; } }
+  var cpArmed=null;
+  function renderCps(){
+    var L=$('cpList'); L.innerHTML='';
+    var cps=S.cps||[];
+    if(!cps.length){ L.appendChild(el('li','No checkpoints yet.','cpd')); return; }
+    cps.forEach(function(cp,i){
+      var li=el('li');
+      li.appendChild(el('div',cp.name,'cpt'));
+      var s=cp.s;
+      li.appendChild(el('div',(s.section?'§'+s.section+' · ':'')+'Skill '+s.skill.cur+' · Stamina '+s.stamina.cur+' · Luck '+s.luck.cur+' · '+fmtTime(cp.t),'cpd'));
+      var bx=el('div',null,'cpb');
+      var load=el('button', cpArmed===i?'Tap again to go back here':'Go back here', cpArmed===i?'go':'');
+      load.onclick=function(){
+        if(cpArmed!==i){ cpArmed=i; renderCps(); setTimeout(function(){ if(cpArmed===i){ cpArmed=null; renderCps(); } },4000); return; }
+        cpArmed=null;
+        var keep=S.cps, snap=JSON.parse(JSON.stringify(cp.s));
+        Object.keys(S).forEach(function(k){ delete S[k]; });
+        Object.keys(snap).forEach(function(k){ S[k]=snap[k]; });
+        S.cps=keep;
+        show(['Back at checkpoint: ', el('b',cp.name)]);
+        change();
+        window.scrollTo(0,0);
+      };
+      var del=el('button','Delete','ghost');
+      del.onclick=function(){ S.cps.splice(i,1); cpArmed=null; change(); };
+      bx.appendChild(load); bx.appendChild(del);
+      li.appendChild(bx); L.appendChild(li);
+    });
+  }
+  $('cpSave').onclick=function(){
+    if(!S.cps) S.cps=[];
+    var nm=$('cpName').value.trim() || (S.section?'Section '+S.section:'Checkpoint '+(S.cps.length+1));
+    S.cps.unshift({name:nm, t:Date.now(), s:snapshot()});
+    if(S.cps.length>15) S.cps.length=15;
+    $('cpName').value=''; cpArmed=null;
+    show(['Checkpoint saved: ', el('b',nm)]);
+    change();
+  };
+
+  function encodeSave(){
+    var o=JSON.parse(JSON.stringify(S)); o._saved=Date.now();
+    return 'SORC1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  }
+  function decodeSave(c){
+    c=String(c||'').replace(/\s+/g,''); var i=c.indexOf('SORC1:'); if(i<0) throw new Error('bad');
+    var o=JSON.parse(decodeURIComponent(escape(atob(c.slice(i+6)))));
+    if(!o || !o.skill || !o.stamina || !o.luck) throw new Error('bad');
+    return o;
+  }
+  function saveMsg(parts){ var m=$('saveMsg'); m.innerHTML=''; parts.forEach(function(p){ m.appendChild(typeof p==='string'?document.createTextNode(p):p); }); }
+  $('copySave').onclick=function(){
+    var code=encodeSave(), ta=$('saveCode');
+    $('pasteArea').hidden=true; ta.hidden=false; ta.value=code;
+    try{ ta.focus(); ta.select(); ta.setSelectionRange(0,code.length); }catch(e){}
+    var fallback=function(){ saveMsg(['Code is selected below. Tap ', el('b','Copy'), ', then send it to yourself (AirDrop, Notes or Messages).']); };
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(code).then(function(){ saveMsg([el('b','Copied!'),' Now send it to yourself (AirDrop, Notes or Messages) and paste it on your other device.']); }, fallback);
+      } else fallback();
+    }catch(e){ fallback(); }
+  };
+  var loadArmed=false;
+  $('showPaste').onclick=function(){ $('saveCode').hidden=true; $('pasteArea').hidden=false; loadArmed=false; $('loadSave').textContent='Load this save'; saveMsg([]); try{$('pasteCode').focus();}catch(e){} };
+  $('loadSave').onclick=function(){
+    var o;
+    try{ o=decodeSave($('pasteCode').value); }catch(e){ saveMsg(['That doesn\'t look like a save code. Make sure you copied all of it.']); return; }
+    if(!loadArmed){
+      loadArmed=true; $('loadSave').textContent='Tap again to replace this sheet';
+      saveMsg(['Save from ', el('b', o._saved?fmtTime(o._saved):'unknown time'), ': Skill '+o.skill.cur+', Stamina '+o.stamina.cur+', Luck '+o.luck.cur+(o.section?', §'+o.section:'')+'. This will replace everything on this sheet.']);
+      return;
+    }
+    loadArmed=false; $('loadSave').textContent='Load this save';
+    delete o._saved;
+    Object.keys(S).forEach(function(k){ delete S[k]; });
+    Object.keys(o).forEach(function(k){ S[k]=o[k]; });
+    $('pasteCode').value=''; $('pasteArea').hidden=true;
+    saveMsg([el('b','Save loaded!')]);
+    change();
+    try{ window.scrollTo(0,0); }catch(e){}
+  };
+
+  function closeReset(){ $('resetPanel').hidden=true; $('resetAllConfirm').hidden=true; $('resetAll').hidden=false; }
+  $('resetBtn').onclick=function(){ $('resetPanel').hidden=!$('resetPanel').hidden; $('resetAllConfirm').hidden=true; $('resetAll').hidden=false; };
+  $('resetCancel').onclick=closeReset;
+  $('resetStats').onclick=function(){
+    ['skill','stamina','luck'].forEach(function(k){ S[k].cur=S[k].init; });
+    closeReset(); show(['Skill, Stamina & Luck restored to Initial.']); change();
+  };
+  $('resetAll').onclick=function(){ $('resetAll').hidden=true; $('resetAllConfirm').hidden=false; };
+  $('resetAllConfirm').onclick=function(){
+    ['skill','stamina','luck'].forEach(function(k){ S[k]={init:0,cur:0}; });
+    S.gold=20; S.provisions=2; S.treasure=[]; S.equipment=['Sword','Backpack']; S.bonuses=''; S.notes=''; S.monsters=[]; S.section=''; S.log=[]; S.round=0;
+    closeReset(); show(['New adventure — roll your stats.']); change();
+  };
+
+  var TEMPLATE='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  render();
+  function drawIcon(){
+    var c=document.createElement('canvas'); c.width=c.height=256; var g=c.getContext('2d');
+    var grd=g.createRadialGradient(90,70,20,128,128,190); grd.addColorStop(0,'#f1e5c9'); grd.addColorStop(1,'#cdb283');
+    g.fillStyle=grd; g.beginPath(); if(g.roundRect) g.roundRect(8,8,240,240,52); else g.rect(8,8,240,240); g.fill();
+    g.lineWidth=8; g.strokeStyle='#3b2a1e'; g.setLineDash([16,10]); g.stroke(); g.setLineDash([]);
+    g.save(); g.translate(128,132); g.rotate(-0.18);
+    g.fillStyle='#2b2340'; g.beginPath(); if(g.roundRect) g.roundRect(-66,-66,132,132,22); else g.rect(-66,-66,132,132); g.fill();
+    g.fillStyle='#fff4e0'; [[-36,-36],[36,-36],[0,0],[-36,36],[36,36]].forEach(function(p){ g.beginPath(); g.arc(p[0],p[1],13,0,Math.PI*2); g.fill(); });
+    g.restore();
+    return c.toDataURL('image/png');
+  }
+  if(window.claude && claude.use){
+    claude.use('desktop').then(function(desk){
+      if(!desk) return;
+      if(desk.app && desk.app.dock){ desk.app.dock.setIcon(drawIcon()).catch(function(){}); return; }
+      if(desk.install){
+        desk.install.state().then(function(st){
+          if(st!=='available') return;
+          var b=$('installApp'); b.hidden=false;
+          b.onclick=function(){ desk.install.request().then(function(r){ if(r==='installed') b.hidden=true; }).catch(function(){}); };
+        }).catch(function(){});
+      }
+    }).catch(function(){});
+  }
+  if(window.claude && claude.use){ claude.use('artifact').then(function(a){ art=a; if(dirty) saveRemote(); }).catch(function(){}); }
+})();
+</script><script>
+if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+(function(){
+  var b=document.getElementById('save');
+  function upd(){ if(!b) return; b.title=navigator.onLine?'':'Offline'; document.documentElement.classList.toggle('offline',!navigator.onLine); }
+  window.addEventListener('online',upd); window.addEventListener('offline',upd); upd();
+})();
+</script>
+</body></html>
