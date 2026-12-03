@@ -1,6 +1,6 @@
 {
-  "name": "Sorcery! Adventure Sheet",
-  "short_name": "Sorcery!",
+  "name": "Adventure Sheets",
+  "short_name": "Adventure Sheets",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
